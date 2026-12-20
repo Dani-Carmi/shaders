@@ -15,12 +15,19 @@
   }
   code { font: inherit; }
   nav {
-    grid-row: 2; position: relative; display: flex; gap: min(4vw, 1.5rem); align-items: center;
+    grid-row: 2; position: relative; display: flex; flex-wrap: wrap; align-items: center;
+    gap: 0 min(4vw, 1.5rem);
     padding: 3rem 5% max(1rem, env(safe-area-inset-bottom));
     background: linear-gradient(transparent, #000d);
   }
   pre:not([hidden]) ~ nav { padding-top: 0.5rem; }
   a:last-of-type { margin-right: auto; }
+  a { white-space: nowrap; }
+  .controls { display: flex; align-items: center; gap: inherit; margin-left: auto; }
+  #fullscreen { font-size: 1.5rem; padding: 0; width: 44px; height: 44px; }
+  .immersive nav { background: none; padding-top: 0; }
+  .immersive nav a, .immersive #view, .immersive #playback { display: none; }
+  .immersive #fullscreen { text-shadow: 0 1px 4px black; background: #0007; border-radius: 50%; }
   a, button { color: inherit; text-decoration: none; padding: 1rem 0; }
   a[aria-current], a:hover, button:hover { color: #ceff68; }
   a[aria-current] { text-decoration: underline; text-underline-offset: 0.5rem; }
@@ -35,8 +42,11 @@
   <a href="?shader=mercury">Mercury</a>
   <a href="?shader=noisy_light">Noisy Light</a>
   <a href="?shader=mandelbrot">Simple Mandelbrot</a>
-  <button id="playback" type="button" hidden>Pause</button>
-  <button id="view" type="button" aria-controls="source" aria-expanded="false" hidden>Code</button>
+  <div class="controls">
+    <button id="playback" type="button" hidden>Pause</button>
+    <button id="view" type="button" aria-controls="source" aria-expanded="false" hidden>Code</button>
+    <button id="fullscreen" type="button" title="Enter fullscreen" aria-label="Enter fullscreen" hidden>&#x26F6;</button>
+  </div>
 </nav>
 <script type="module">
   const links = [...document.querySelectorAll('nav a')];
@@ -86,6 +96,7 @@
     const resolution = gl.getUniformLocation(program, 'iResolution');
     const time = gl.getUniformLocation(program, 'iTime');
     const playback = document.querySelector('#playback');
+    const fullscreen = document.querySelector('#fullscreen');
     const view = document.querySelector('#view');
     const sourceView = document.querySelector('#source');
     sourceView.querySelector('code').textContent = source;
@@ -104,12 +115,53 @@
 
     function resize() {
       if (canvas.hidden) return;
-      canvas.width = canvas.clientWidth;
-      canvas.height = canvas.clientHeight;
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.uniform3f(resolution, canvas.width, canvas.height, 1);
+      const width = Math.round(canvas.clientWidth * window.devicePixelRatio);
+      const height = Math.round(canvas.clientHeight * window.devicePixelRatio);
+      if (canvas.width !== width) canvas.width = width;
+      if (canvas.height !== height) canvas.height = height;
+      gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+      gl.uniform3f(resolution, gl.drawingBufferWidth, gl.drawingBufferHeight, 1);
       if (paused) gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
+
+    function watchDensity() {
+      const density = matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+      density.addEventListener('change', watchDensity, { once: true });
+      resize();
+    }
+
+    function setImmersive(enabled) {
+      document.body.classList.toggle('immersive', enabled);
+      fullscreen.title = enabled ? 'Exit fullscreen' : 'Enter fullscreen';
+      fullscreen.setAttribute('aria-label', fullscreen.title);
+      fullscreen.textContent = enabled ? '\u00d7' : '\u26f6';
+      resize();
+    }
+
+    function exitFullscreen() {
+      if (!document.body.classList.contains('immersive')) return;
+      setImmersive(false);
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => setImmersive(!!document.fullscreenElement));
+      }
+    }
+
+    const embeddedInVSCode = /\bCode\/.*\bElectron\//.test(navigator.userAgent);
+    fullscreen.hidden = false;
+    fullscreen.onclick = () => {
+      if (document.body.classList.contains('immersive')) {
+        exitFullscreen();
+      } else if (document.fullscreenEnabled && !embeddedInVSCode) {
+        document.body.requestFullscreen().catch(() => setImmersive(true));
+      } else {
+        setImmersive(true);
+      }
+    };
+    canvas.addEventListener('click', exitFullscreen);
+    document.addEventListener('fullscreenchange', () => setImmersive(!!document.fullscreenElement));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') exitFullscreen();
+    });
 
     function updatePlayback() {
       cancelAnimationFrame(frame);
@@ -125,6 +177,7 @@
       sourceView.hidden = !showCode;
       canvas.hidden = showCode;
       playback.hidden = showCode;
+      fullscreen.hidden = showCode;
       view.textContent = showCode ? 'Shader' : 'Code';
       view.setAttribute('aria-expanded', String(showCode));
       resize();
@@ -136,7 +189,7 @@
       updatePlayback();
     };
     window.addEventListener('resize', resize);
-    resize();
+    watchDensity();
     updatePlayback();
   }
 
