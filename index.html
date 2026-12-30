@@ -9,19 +9,13 @@
     display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100vh; height: 100dvh;
   }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
-  pre {
-    margin: 0; padding: 2rem 5%; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
-    line-height: 1.6; tab-size: 4; color: #e3e8df; border-bottom: 1px solid #333;
-  }
-  code { font: inherit; }
   nav {
     grid-row: 2; position: relative; display: flex; flex-wrap: wrap; align-items: center;
     gap: 0 min(4vw, 1.5rem);
     padding: 3rem 5% max(1rem, env(safe-area-inset-bottom));
     background: linear-gradient(transparent, #000d);
   }
-  pre:not([hidden]) ~ nav { padding-top: 0.5rem; }
-  a:last-of-type { margin-right: auto; }
+  nav > a:last-of-type { margin-right: auto; }
   a { white-space: nowrap; }
   .controls { display: flex; align-items: center; gap: inherit; margin-left: auto; }
   #fullscreen { font-size: 1.5rem; padding: 0; width: 44px; height: 44px; }
@@ -36,7 +30,6 @@
   output { position: relative; display: block; padding: 5%; white-space: pre-wrap; }
 </style>
 <canvas role="img"></canvas>
-<pre id="source" role="region" aria-label="Shader source" tabindex="0" hidden><code></code></pre>
 <output role="alert"></output>
 <nav aria-label="Shaders">
   <a href="?shader=mercury">Mercury</a>
@@ -44,12 +37,12 @@
   <a href="?shader=mandelbrot">Simple Mandelbrot</a>
   <div class="controls">
     <button id="playback" type="button" hidden>Pause</button>
-    <button id="view" type="button" aria-controls="source" aria-expanded="false" hidden>Code</button>
+    <a id="view" href="https://github.com/Dani-Carmi/shaders" target="_blank" rel="noopener" hidden>Code</a>
     <button id="fullscreen" type="button" title="Enter fullscreen" aria-label="Enter fullscreen" hidden>&#x26F6;</button>
   </div>
 </nav>
 <script type="module">
-  const links = [...document.querySelectorAll('nav a')];
+  const links = [...document.querySelectorAll('nav > a')];
   const active = links.find(link => link.search === location.search) ?? links[0];
   const name = new URLSearchParams(active.search).get('shader');
   active.setAttribute('aria-current', 'page');
@@ -98,8 +91,6 @@
     const playback = document.querySelector('#playback');
     const fullscreen = document.querySelector('#fullscreen');
     const view = document.querySelector('#view');
-    const sourceView = document.querySelector('#source');
-    sourceView.querySelector('code').textContent = source;
     let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let elapsed = paused ? 1 : 0;
     let previous;
@@ -172,17 +163,6 @@
     }
 
     view.hidden = false;
-    view.onclick = () => {
-      const showCode = sourceView.hidden;
-      sourceView.hidden = !showCode;
-      canvas.hidden = showCode;
-      playback.hidden = showCode;
-      fullscreen.hidden = showCode;
-      view.textContent = showCode ? 'Shader' : 'Code';
-      view.setAttribute('aria-expanded', String(showCode));
-      resize();
-      updatePlayback();
-    };
     playback.hidden = false;
     playback.onclick = () => {
       paused = !paused;

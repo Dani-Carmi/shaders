@@ -1,3 +1,10 @@
+#ifdef GLSLVIEWER
+uniform float u_time;
+uniform vec2 u_resolution;
+#define iTime u_time
+#define iResolution vec3(u_resolution, 1.0)
+#endif
+
 #define N 128
 #define B 4.0
 void mainImage( out vec4 fragColor, in vec2 fragCoord ){
@@ -20,3 +27,11 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord ){
 
 	fragColor = vec4(col, 1.0);
 }
+
+#ifdef GLSLVIEWER
+void main() {
+    vec4 color;
+    mainImage(color, gl_FragCoord.xy);
+    gl_FragColor = color;
+}
+#endif

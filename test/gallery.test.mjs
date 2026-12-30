@@ -18,7 +18,7 @@ async function serveGallery(context) {
   const server = createServer(async (request, response) => {
     const { pathname } = new URL(request.url, "http://localhost");
     const file = pathname === "/" ? "index.html" : pathname.slice(1);
-    if (file !== "index.html" && !/^[\w-]+\/shader\.glsl$/.test(file)) {
+    if (file !== "index.html" && !/^[\w-]+\/shader\.frag$/.test(file)) {
       return response.writeHead(404).end();
     }
     try {
@@ -131,14 +131,7 @@ async function inspectShader() {
   const gl = canvas.getContext("webgl2");
   const program = gl.getParameter(gl.CURRENT_PROGRAM);
   if (playback.textContent === "Pause") playback.click();
-  const view = document.querySelector("#view");
-  view.click();
-  const code = document.querySelector("code");
-  const readOnly =
-    canvas.hidden &&
-    code.getClientRects().length > 0 &&
-    !code.isContentEditable;
-  view.click();
+  const codeLink = document.querySelector("#view");
   return {
     buffer: [gl.drawingBufferWidth, gl.drawingBufferHeight],
     viewport: Array.from(gl.getParameter(gl.VIEWPORT)),
@@ -147,8 +140,8 @@ async function inspectShader() {
     ),
     error: gl.getError(),
     fits: document.body.scrollWidth <= innerWidth,
-    source: code.textContent,
-    readOnly,
+    codeUrl: codeLink.href,
+    codeTarget: codeLink.target,
     paused: !canvas.hidden && playback.textContent === "Play",
   };
 }
@@ -181,9 +174,9 @@ test("shader gallery in Chrome", { timeout: 45000 }, async (context) => {
         resolution: [1280, 800, 1],
         error: 0,
         fits: true,
-        readOnly: true,
+        codeUrl: "https://github.com/Dani-Carmi/shaders",
+        codeTarget: "_blank",
         paused: true,
-        source: await readFile(new URL(`${name}/shader.glsl`, root), "utf8"),
       });
     });
   }

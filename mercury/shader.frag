@@ -1,4 +1,12 @@
 
+#ifdef GLSLVIEWER
+// glslViewer provides u_time and u_resolution instead of Shadertoy's uniforms.
+uniform float u_time;
+uniform vec2 u_resolution;
+#define iTime u_time
+#define iResolution vec3(u_resolution, 1.0)
+#endif
+
 #define OCTAVES 6
 
 float random (in vec2 st) {
@@ -90,3 +98,13 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
     col = mix(col, vec3(0.2,0.225,0.22), f);
 	fragColor = vec4(col, 1.0);
 }
+
+#ifdef GLSLVIEWER
+// glslViewer expects a main() entry point, whereas Shadertoy and the web
+// gallery call mainImage().
+void main() {
+    vec4 color;
+    mainImage(color, gl_FragCoord.xy);
+    gl_FragColor = color;
+}
+#endif
