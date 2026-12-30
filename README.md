@@ -22,4 +22,4 @@ Run any shader directly with:
 glslViewer mercury/shader.frag
 ```
 
-The shaders are written for Shadertoy-style environments (`mainImage`, `iTime`, `iResolution`), while glslViewer provides `u_time`, `u_resolution` and expects a `main()`. A small `#ifdef GLSLVIEWER` block in the shader maps those names and adds a `main()` entry point, so the same file works both in the browser gallery and in glslViewer. The block is ignored in the browser, where `GLSLVIEWER` is not defined. To add a new shader, copy `template/shader.frag` (not linked in the gallery).
+The shaders are written for Shadertoy-style environments (`mainImage`, `iTime`, `iResolution`), while glslViewer provides `u_time`, `u_resolution` and expects a `main()`. A small `#ifdef GLSLVIEWER` block in the shader maps those names and adds a `main()` entry point, so the same file works both in the browser gallery and in glslViewer. The block is ignored in the browser, where `GLSLVIEWER` is not defined. To add a new shader, copy `template/shader.frag` (not linked in the gallery)
