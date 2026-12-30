@@ -71,7 +71,7 @@
 
   async function start() {
     if (!gl) throw new Error('WebGL 2 is unavailable in this browser.');
-    const response = await fetch(`./${name}/shader.glsl`);
+    const response = await fetch(`./${name}/shader.frag`);
     if (!response.ok) throw new Error(`Could not load ${name} (HTTP ${response.status}).`);
     const source = await response.text();
     const program = gl.createProgram();
